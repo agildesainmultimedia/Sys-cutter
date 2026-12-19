@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sys cutter</title>
+<meta name="claude:search" content="Sys cutter is a browser tool that speeds up songs, cuts them into 7-minute parts and saves them as numbered MP3 files for uploading to Roblox. Add one or many songs, give each its own output name, press process, then save each part or a zip. Black gradient background with frosted glass panels and an animated silver headline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f3f5;--mut:#9a9ca3;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.12);--ok:#7ef0b4}
+*{box-sizing:border-box;min-width:0}
+html{background:#000}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70vw 55vh at 50% -10%,rgba(255,255,255,.13),transparent 70%),radial-gradient(45vw 45vh at 100% 60%,rgba(150,170,195,.08),transparent 70%),radial-gradient(45vw 45vh at 0% 90%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,#0d0e10,#000 60%)}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.6)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{padding:70px 0 30px;text-align:center}
+.hero h1{font:700 clamp(46px,10vw,100px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0;display:inline-block;color:transparent;background:linear-gradient(100deg,#76797f 0%,#fff 20%,#c9ccd2 35%,#76797f 50%,#fff 70%,#c9ccd2 85%,#76797f 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both,sheen 18s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(.45em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes sheen{from{background-position:0% 0}to{background-position:-200% 0}}
+.hero p{max-width:58ch;margin:20px auto 0;color:var(--mut);font-size:17px}
+.hero p strong{color:var(--ink)}
+</style>
+<header class="wrap hero">
+ <h1>Sys cutter</h1>
+ <p>Ubah lagu jadi file yang siap di-upload ke Roblox. Lagu dipercepat supaya lolos saat di-upload, dipotong per 7 menit, lalu disimpan sebagai MP3 bernomor. Di game, setel <strong>PlaybackSpeed</strong> Sound ke <strong>0.47</strong>.</p>
+</header>
+
+<style>
+.tool{padding:26px;display:grid;gap:18px}
+.nmf{grid-column:1/-1;display:grid;gap:4px;font-size:14px;font-weight:600;margin-top:6px}
+.nmf input{height:46px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.55);padding:0 14px;font-size:16px}
+.nmf input:disabled{opacity:.6}
+.nmf small{color:var(--mut);font-weight:400;font-size:13px}
+.drop{display:flex;align-items:center;gap:18px;border:1px dashed rgba(255,255,255,.22);border-radius:18px;padding:22px;cursor:pointer;background:rgba(255,255,255,.02);transition:border-color .2s,background .2s}
+.drop:hover,.drop.on{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.05)}
+.ico{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:rgba(255,255,255,.06)}
+.ico svg{width:24px;height:24px}
+.drop b{display:block;font-size:17px}
+.drop span{color:var(--mut);font-size:14px}
+#file{display:none}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.row .nm{font-weight:600;overflow-wrap:anywhere}
+.row .st{color:var(--mut);font-size:14px;grid-column:1}
+.row .x{grid-row:1/3;align-self:start;grid-column:2;width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:transparent;cursor:pointer;color:var(--mut)}
+.row .x:hover{color:#fff;border-color:#fff}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8e95,#fff);transition:width .3s}
+.row.done .bar i{background:var(--ok)}
+.row.err .st{color:#ff9090}
+.parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);padding:0 16px;font-weight:600;font-size:15px;cursor:pointer;transition:background .15s}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn.main{border:0;background:#fff;color:#000;padding:0 22px;font-weight:700}
+.btn.main:hover{background:#dcdde0}
+.btn:disabled{opacity:.4;cursor:default}
+#msg{color:var(--mut);font-size:14px}
+</style>
+<main class="wrap">
+ <section class="glass tool" aria-label="Proses lagu">
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih file lagu">
+   <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+   <div><b>Pilih atau seret lagu ke sini</b><span>Bisa banyak lagu sekaligus. mp3, wav, m4a, flac dan ogg didukung.</span></div>
+  </div>
+  <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm" multiple>
+  <div class="list" id="list"></div>
+  <div class="acts">
+   <button class="btn main" id="go" type="button" disabled>Proses lagu</button>
+   <button class="btn" id="saveall" type="button" hidden>Simpan semua hasil (.zip)</button>
+   <button class="btn" id="clear" type="button" hidden>Kosongkan daftar</button>
+   <span id="msg" role="status"></span>
+  </div>
+ </section>
+
+ <style>
+ .how{margin:30px 0 70px;padding:26px}
+ .how h2{font:500 22px/1.2 Unbounded,sans-serif;margin:0 0 18px}
+ .how ol{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:s}
+ .how li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;counter-increment:s}
+ .how li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px Unbounded,sans-serif;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+ .how li b{display:block}
+ .how li span{color:var(--mut)}
+ .how code{font:700 15px Manrope,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:1px 8px;border-radius:7px}
+ </style>
+ <section class="glass how" aria-labelledby="hh">
+  <h2 id="hh">Cara pakai</h2>
+  <ol>
+   <li><div><b>Masukkan lagu</b><span>Pilih satu atau banyak lagu sekaligus. Lagu yang salah bisa dihapus dari daftar sebelum diproses.</span></div></li>
+   <li><div><b>Beri nama output tiap lagu</b><span>Setiap lagu di daftar punya kolom nama sendiri, misalnya Baile jadi Baile_1, Baile_2, Baile_3. Kalau dikosongkan, nama file lagu yang dipakai.</span></div></li>
+   <li><div><b>Tekan Proses lagu</b><span>Semua lagu di daftar diproses berurutan. Set 60 menit biasanya selesai dalam kurang dari satu menit.</span></div></li>
+   <li><div><b>Simpan hasilnya</b><span>Simpan per part, per lagu dalam .zip, atau semua hasil sekaligus.</span></div></li>
+   <li><div><b>Upload ke Roblox dan atur kecepatannya</b><span>Upload tiap part sebagai audio, lalu di Sound setel <code>PlaybackSpeed = 0.47</code>.</span></div></li>
+  </ol>
+ </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/';
+const SPEED=2.25,VOL=-4,PART=420,BR='320',SR='48000';
+const $=id=>document.getElementById(id);
+let items=[],counters={},ready=null,worker=null,pending=null,onlog=null,busy=false,dl=null,uid=0;
+
+try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+
+
+const clean=s=>s.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]+/gu,'_').replace(/\s+/g,' ').trim();
+function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function mb(b){return (b/1048576).toFixed(1)+' MB'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function say(t){$('msg').textContent=t}
+
+const WORKER=`let core;
+onmessage=async({data:m})=>{try{
+if(m.t==='load'){importScripts(m.core);core=await createFFmpegCore({mainScriptUrlOrBlob:m.core+'#'+btoa(JSON.stringify({wasmURL:m.wasm,workerURL:''}))});core.setLogger(d=>postMessage({t:'log',m:d.message}));postMessage({t:'ok'});return}
+if(m.t==='run'){core.FS.writeFile(m.name,new Uint8Array(m.buf));const r=core.exec(...m.args);core.reset();
+const names=core.FS.readdir('/').filter(n=>n.startsWith('out_')).sort();
+const files=names.map(n=>{const d=core.FS.readFile('/'+n);core.FS.unlink('/'+n);return d});
+try{core.FS.unlink(m.name)}catch(e){}
+postMessage({t:'ok',r,files},files.map(f=>f.buffer))}
+}catch(e){postMessage({t:'err',m:String(e&&e.message||e)})}}`;
+
+function call(msg,transfer){return new Promise((res,rej)=>{pending={res,rej};worker.postMessage(msg,transfer||[])})}
+async function grab(url,type){
+  const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+  const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    if(busy)say(`Menyiapkan engine audio, ${mb(got)}${total?' dari '+mb(total):''}`)}
+  return URL.createObjectURL(new Blob(parts,{type}));
+}
+function engine(){
+  if(ready)return ready;
+  ready=(async()=>{
+    const core=await grab(CORE+'ffmpeg-core.js','text/javascript');
+    const wasm=await grab(CORE+'ffmpeg-core.wasm','application/wasm');
+    worker=new Worker(URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})));
+    worker.onmessage=({data:m})=>{
+      if(m.t==='log'){onlog&&onlog(m.m);return}
+      const p=pending;pending=null;if(!p)return;
+      m.t==='ok'?p.res(m):p.rej(new Error(m.m));
+    };
+    worker.onerror=e=>{const p=pending;pending=null;p&&p.rej(new Error(e.message||'Worker error'))};
+    await call({t:'load',core,wasm});
+  })();
+  ready.catch(()=>{ready=null});
+  return ready;
+}
+
+function sync(){
+  const wait=items.filter(i=>i.state==='wait').length,done=items.filter(i=>i.state==='done');
+  $('go').disabled=busy||!wait;
+  $('go').textContent=busy?'Memproses…':wait>1?`Proses ${wait} lagu`:'Proses lagu';
+  $('saveall').hidden=busy||done.length<2;
+  $('clear').hidden=busy||!items.length;
+}
+
+function addFiles(list){
+  const fs=[...list].filter(f=>f.size>0);if(!fs.length)return;
+  for(const f of fs){
+    const it={id:'it'+(uid++),file:f,state:'wait',parts:[]};
+    items.push(it);
+    const el=document.createElement('div');el.className='row';el.id=it.id;
+    el.innerHTML=`<span class="nm">${esc(f.name)}</span><span class="st">${mb(f.size)} · siap diproses</span><button class="x" type="button" aria-label="Hapus ${esc(f.name)} dari daftar">✕</button><label class="nmf">Nama output<input id="n-${it.id}" type="text" value="${esc(clean(f.name))}" placeholder="Contoh: Baile" autocomplete="off" spellcheck="false" maxlength="60"><small></small></label><div class="bar"><i></i></div><div class="parts"></div>`;
+    const ni=el.querySelector('.nmf input'),nh=el.querySelector('.nmf small');
+    const hint=()=>{const n=clean(ni.value)||clean(f.name)||'lagu';nh.textContent=`Jadi ${n}_1.mp3, ${n}_2.mp3, dan seterusnya.`};
+    ni.addEventListener('input',hint);hint();
+    el.querySelector('.x').onclick=()=>{if(it.state==='run')return;items=items.filter(i=>i!==it);el.remove();sync()};
+    $('list').appendChild(el);
+  }
+  say('');sync();engine().catch(()=>{});
+}
+
+async function run(){
+  if(busy)return;busy=true;sync();
+  try{await engine()}catch(e){busy=false;sync();say('Engine audio gagal dimuat. Periksa koneksi internet, lalu tekan Proses lagi.');return}
+  say('');
+  for(const it of items)if(it.state==='wait')await process(it);
+  busy=false;sync();
+  const n=items.filter(i=>i.state==='done').reduce((a,i)=>a+i.parts.length,0);
+  if(n)say(`Selesai. ${n} part siap disimpan.`);
+}
+
+async function process(it){
+  const el=$(it.id),st=el.querySelector('.st'),bar=el.querySelector('.bar i'),x=el.querySelector('.x'),ni=el.querySelector('.nmf input');
+  const out=clean(ni.value)||clean(it.file.name)||'lagu';
+  it.state='run';x.hidden=true;ni.disabled=true;st.textContent='Membaca file…';
+  const buf=await it.file.arrayBuffer();
+  const ext=(it.file.name.match(/\.([a-z0-9]{1,5})$/i)||[,'bin'])[1].toLowerCase();
+  let inDur=0;
+  onlog=line=>{
+    let m=line.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
+    if(m&&!inDur)inDur=+m[1]*3600+ +m[2]*60+ +m[3];
+    m=line.match(/time=\s*(\d+):(\d+):([\d.]+)/);
+    if(m&&inDur){const t=+m[1]*3600+ +m[2]*60+ +m[3],p=Math.min(1,t/(inDur/SPEED));
+      bar.style.width=(p*100).toFixed(1)+'%';st.textContent=`Memproses ${Math.round(p*100)}%`}
+  };
+  st.textContent='Memproses…';
+  const af=`aresample=44100,asetrate=${44100*SPEED},aresample=${SR},volume=${VOL}dB`;
+  const args=['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-map_metadata','-1','-af',af,'-c:a','libmp3lame','-b:a',BR+'k','-ar',SR,
+    '-f','segment','-segment_time',String(PART),'-reset_timestamps','1','out_%03d.mp3'];
+  try{
+    const r=await call({t:'run',name:'in.'+ext,buf,args},[buf]);
+    if(r.r!==0||!r.files.length)throw new Error('format file tidak didukung atau file rusak. Coba file lain.');
+    const outDur=inDur/SPEED,start=counters[out]||0;
+    counters[out]=start+r.files.length;
+    it.out=out;it.zip=r.files.length>1?`${out}_${start+1}-${start+r.files.length}.zip`:'';
+    it.parts=r.files.map((d,i)=>({name:`${out}_${start+i+1}.mp3`,blob:new Blob([d],{type:'audio/mpeg'}),dur:inDur?Math.min(PART,outDur-i*PART):0}));
+    it.state='done';el.classList.add('done');bar.style.width='100%';
+    st.textContent=`Selesai, ${it.parts.length} part`;
+    const box=el.querySelector('.parts');
+    box.innerHTML=it.parts.map((p,i)=>`<button class="btn" type="button" data-i="${i}">Simpan ${esc(p.name)}${p.dur?' ('+fmt(p.dur)+')':''}</button>`).join('')+(it.parts.length>1?`<button class="btn main" type="button" data-z="1">Simpan semua part (.zip)</button>`:'');
+    box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.z)zip(it.parts,it.zip);else save(it.parts[+b.dataset.i].name,it.parts[+b.dataset.i].blob)};
+  }catch(e){
+    it.state='err';el.classList.add('err');st.textContent='Gagal: '+e.message;x.hidden=false;ni.disabled=false;
+  }
+  onlog=null;
+}
+
+async function save(name,blob){
+  if(dl){
+    try{await dl.save({filename:name,data:blob});say('Tersimpan: '+name)}
+    catch(e){say(e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Tidak bisa menyimpan file: '+(e&&e.message||e))}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Tersimpan: '+name);
+}
+async function zip(parts,name){
+  if(!window.JSZip){say('Pembuat zip gagal dimuat. Simpan per part saja.');return}
+  say('Menyusun zip…');
+  const z=new JSZip();parts.forEach(p=>z.file(p.name,p.blob));
+  save(name,await z.generate_async({type:'blob',compression:'STORE'}));
+}
+
+$('go').onclick=run;
+$('saveall').onclick=()=>{const d=items.filter(i=>i.state==='done');zip(d.flatMap(i=>i.parts),(d[0].out||'sys_cutter')+'_semua.zip')};
+$('clear').onclick=()=>{if(busy)return;items=[];$('list').innerHTML='';say('');sync()};
+const drop=$('drop');
+drop.onclick=()=>$('file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+sync();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
