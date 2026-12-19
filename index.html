@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sys cutter</title>
-<meta name="claude:search" content="Sys cutter is a browser tool that speeds up songs, cuts them into 7-minute parts and saves them as numbered MP3 files for uploading to Roblox. Add one or many songs, give each its own output name, press process, then save each part or a zip. Black gradient background with frosted glass panels and an animated silver headline.">
+<meta name="claude:search" content="Sys cutter is a browser tool that speeds up songs, cuts them into 7-minute parts and saves them as numbered MP3 files for uploading to Roblox. Add one or many songs, give each its own output name, set reverb with a slider, press process, then save each part or a zip. Black gradient background with frosted glass panels and an animated silver headline.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +58,16 @@ button,input{font:inherit;color:inherit}
 .row.done .bar i{background:var(--ok)}
 .row.err .st{color:#ff9090}
 .parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.rv{display:grid;gap:8px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.rv .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.rv output{font:600 15px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.rv small{color:var(--mut);font-size:13px}
+.rv input{width:100%;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.rv input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
+.rv input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
+.rv input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.rv input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.rv input:disabled{opacity:.5;cursor:default}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);padding:0 16px;font-weight:600;font-size:15px;cursor:pointer;transition:background .15s}
 .btn:hover{background:rgba(255,255,255,.13)}
@@ -74,6 +84,11 @@ button,input{font:inherit;color:inherit}
   </div>
   <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm" multiple>
   <div class="list" id="list"></div>
+  <div class="rv">
+   <label class="hd" for="rv">Reverb<output id="rvo" for="rv">0%</output></label>
+   <input id="rv" type="range" min="0" max="100" step="1" value="0">
+   <small>Berlaku untuk semua lagu di daftar. 0% berarti tanpa reverb.</small>
+  </div>
   <div class="acts">
    <button class="btn main" id="go" type="button" disabled>Proses lagu</button>
    <button class="btn" id="saveall" type="button" hidden>Simpan semua hasil (.zip)</button>
@@ -97,6 +112,7 @@ button,input{font:inherit;color:inherit}
   <ol>
    <li><div><b>Masukkan lagu</b><span>Pilih satu atau banyak lagu sekaligus. Lagu yang salah bisa dihapus dari daftar sebelum diproses.</span></div></li>
    <li><div><b>Beri nama output tiap lagu</b><span>Setiap lagu di daftar punya kolom nama sendiri, misalnya Baile jadi Baile_1, Baile_2, Baile_3. Kalau dikosongkan, nama file lagu yang dipakai.</span></div></li>
+   <li><div><b>Atur reverb kalau perlu</b><span>Geser slider Reverb dari 0% sampai 100%. Makin tinggi, makin terasa gema ruangannya.</span></div></li>
    <li><div><b>Tekan Proses lagu</b><span>Semua lagu di daftar diproses berurutan. Set 60 menit biasanya selesai dalam kurang dari satu menit.</span></div></li>
    <li><div><b>Simpan hasilnya</b><span>Simpan per part, per lagu dalam .zip, atau semua hasil sekaligus.</span></div></li>
    <li><div><b>Upload ke Roblox dan atur kecepatannya</b><span>Upload tiap part sebagai audio, lalu di Sound setel <code>PlaybackSpeed = 0.47</code>.</span></div></li>
@@ -124,10 +140,10 @@ function say(t){$('msg').textContent=t}
 const WORKER=`let core;
 onmessage=async({data:m})=>{try{
 if(m.t==='load'){importScripts(m.core);core=await createFFmpegCore({mainScriptUrlOrBlob:m.core+'#'+btoa(JSON.stringify({wasmURL:m.wasm,workerURL:''}))});core.setLogger(d=>postMessage({t:'log',m:d.message}));postMessage({t:'ok'});return}
-if(m.t==='run'){core.FS.writeFile(m.name,new Uint8Array(m.buf));const r=core.exec(...m.args);core.reset();
+if(m.t==='run'){core.FS.writeFile(m.name,new Uint8Array(m.buf));(m.extra||[]).forEach(f=>core.FS.writeFile(f.name,f.data));const r=core.exec(...m.args);core.reset();
 const names=core.FS.readdir('/').filter(n=>n.startsWith('out_')).sort();
 const files=names.map(n=>{const d=core.FS.readFile('/'+n);core.FS.unlink('/'+n);return d});
-try{core.FS.unlink(m.name)}catch(e){}
+try{core.FS.unlink(m.name)}catch(e){}(m.extra||[]).forEach(f=>{try{core.FS.unlink(f.name)}catch(e){}});
 postMessage({t:'ok',r,files},files.map(f=>f.buffer))}
 }catch(e){postMessage({t:'err',m:String(e&&e.message||e)})}}`;
 
@@ -185,7 +201,9 @@ async function run(){
   if(busy)return;busy=true;sync();
   try{await engine()}catch(e){busy=false;sync();say('Engine audio gagal dimuat. Periksa koneksi internet, lalu tekan Proses lagi.');return}
   say('');
-  for(const it of items)if(it.state==='wait')await process(it);
+  const rv=+$('rv').value;$('rv').disabled=true;
+  for(const it of items)if(it.state==='wait'){it.rv=rv;await process(it)}
+  $('rv').disabled=false;
   busy=false;sync();
   const n=items.filter(i=>i.state==='done').reduce((a,i)=>a+i.parts.length,0);
   if(n)say(`Selesai. ${n} part siap disimpan.`);
@@ -202,15 +220,24 @@ async function process(it){
     let m=line.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
     if(m&&!inDur)inDur=+m[1]*3600+ +m[2]*60+ +m[3];
     m=line.match(/time=\s*(\d+):(\d+):([\d.]+)/);
-    if(m&&inDur){const t=+m[1]*3600+ +m[2]*60+ +m[3],p=Math.min(1,t/(inDur/SPEED));
+    if(m&&inDur&&!/Duration/.test(line)){const t=+m[1]*3600+ +m[2]*60+ +m[3],p=Math.min(1,t/(inDur/SPEED));
       bar.style.width=(p*100).toFixed(1)+'%';st.textContent=`Memproses ${Math.round(p*100)}%`}
   };
   st.textContent='Memproses…';
-  const af=`aresample=44100,asetrate=${44100*SPEED},aresample=${SR},volume=${VOL}dB`;
-  const args=['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-map_metadata','-1','-af',af,'-c:a','libmp3lame','-b:a',BR+'k','-ar',SR,
-    '-f','segment','-segment_time',String(PART),'-reset_timestamps','1','out_%03d.mp3'];
+  const rv=it.rv,base=`aresample=44100,asetrate=${44100*SPEED},aresample=${SR},volume=${VOL}dB`;
+  const enc=['-c:a','libmp3lame','-b:a',BR+'k','-ar',SR,'-f','segment','-segment_time',String(PART),'-reset_timestamps','1','out_%03d.mp3'];
+  let args,extra=[];
+  if(rv>0){
+    const w=rv/100,D=(1-.45*w).toFixed(3),W=(.95*w).toFixed(3);
+    extra=[{name:'ir.wav',data:irWav()}];
+    args=['-hide_banner','-i','in.'+ext,'-i','ir.wav','-vn','-map_metadata','-1','-filter_complex',
+      `[0:a:0]aformat=channel_layouts=stereo,${base},aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo,asplit=2[d][w];[w][1:a]afir=gtype=none,aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo[r];[d][r]amerge=inputs=2,pan=stereo|c0=${D}*c0+${W}*c2|c1=${D}*c1+${W}*c3,alimiter=limit=0.98:level=0[o]`,
+      '-map','[o]',...enc];
+  }else{
+    args=['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-map_metadata','-1','-af',base,...enc];
+  }
   try{
-    const r=await call({t:'run',name:'in.'+ext,buf,args},[buf]);
+    const r=await call({t:'run',name:'in.'+ext,buf,args,extra},[buf]);
     if(r.r!==0||!r.files.length)throw new Error('format file tidak didukung atau file rusak. Coba file lain.');
     const outDur=inDur/SPEED,start=counters[out]||0;
     counters[out]=start+r.files.length;
@@ -244,6 +271,22 @@ async function zip(parts,name){
   save(name,await z.generate_async({type:'blob',compression:'STORE'}));
 }
 
+let IR=null;
+function irWav(){
+  if(IR)return IR.slice();
+  const sr=+SR,T=2.2,n=Math.round(sr*T),pre=Math.round(.02*sr),len=pre+n,ch=[new Float32Array(len),new Float32Array(len)];
+  let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296*2-1};
+  let e=0;
+  for(const c of ch){let y=0;for(let i=0;i<n;i++){const x=(rnd()+rnd()+rnd())*Math.exp(-6.9*i/sr/T);y=x*.65+y*.35;c[pre+i]=y;}let q=0;for(const v of c)q+=v*v;e=Math.max(e,q)}
+  const g=1/Math.sqrt(e),buf=new ArrayBuffer(44+len*8),v=new DataView(buf);
+  const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  str(0,'RIFF');v.setUint32(4,36+len*8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,2,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*8,true);v.setUint16(32,8,true);v.setUint16(34,32,true);str(36,'data');v.setUint32(40,len*8,true);
+  for(let i=0;i<len;i++){v.setFloat32(44+i*8,ch[0][i]*g,true);v.setFloat32(48+i*8,ch[1][i]*g,true)}
+  IR=new Uint8Array(buf);return IR.slice();
+}
+const rvUI=()=>{const x=$('rv');$('rvo').textContent=x.value+'%';x.style.setProperty('--p',x.value+'%')};
+$('rv').addEventListener('input',rvUI);rvUI();
 $('go').onclick=run;
 $('saveall').onclick=()=>{const d=items.filter(i=>i.state==='done');zip(d.flatMap(i=>i.parts),(d[0].out||'sys_cutter')+'_semua.zip')};
 $('clear').onclick=()=>{if(busy)return;items=[];$('list').innerHTML='';say('');sync()};
