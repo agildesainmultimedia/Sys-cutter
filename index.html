@@ -566,10 +566,24 @@ async function load(f){
   if(!f)return;
   stop();result=null;$('csave').hidden=true;say('');
   note('Membaca lagu…');
+  const dec=b=>new Promise((res,rej)=>{try{const r=ctx.decodeAudioData(b,res,rej);if(r&&r.then)r.then(res,rej)}catch(e){rej(e)}});
   try{
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
     const buf=await f.arrayBuffer();
-    abuf=await ctx.decodeAudioData(buf);
+    try{abuf=await dec(buf.slice(0))}
+    catch(e1){
+      if(engineBusy)throw new Error('engine sedang dipakai halaman Speed + reverb');
+      engineBusy=true;
+      try{
+        engineNote=note;note('Menyiapkan lagu supaya bisa diputar di perangkat ini…');
+        await engine();
+        const ext=extOf(f.name),rate=f.size>40*1048576?'22050':'44100';
+        onlog=null;note('Mengonversi lagu…');
+        const r=await call({t:'run',name:'in.'+ext,buf,args:['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-ac','2','-ar',rate,'-c:a','pcm_s16le','out_000.wav']},[buf]);
+        if(r.r!==0||!r.files.length)throw new Error('format tidak dikenali');
+        abuf=await dec(r.files[0].buffer);
+      }finally{engineBusy=false}
+    }
   }catch(e){note('Lagu tidak bisa dibaca. Coba format lain, atau pakai halaman Speed + reverb untuk file yang sangat panjang.');sysErr('Decode: '+(e&&e.message||e));return}
   file=f;dur=abuf.duration;s0=0;s1=dur;pos=0;
   if(!irBuf){const ch=irData(ctx.sampleRate);irBuf=ctx.createBuffer(2,ch[0].length,ctx.sampleRate);irBuf.copyToChannel(ch[0],0);irBuf.copyToChannel(ch[1],1)}
