@@ -3,139 +3,354 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sys cutter</title>
-<meta name="claude:search" content="Sys cutter is a browser tool that speeds up songs, cuts them into 7-minute parts and saves them as numbered MP3 files for uploading to Roblox. Add one or many songs, give each its own output name, set reverb with a slider, press process, then save each part or a zip. Black gradient background with frosted glass panels and an animated silver headline.">
+<title>Sys Lab | Cut + speed up + reverb</title>
+<meta name="claude:search" content="Sys Lab is a browser audio tool with a dashboard and three tools: an audio cutter with waveform, trim handles, centered playback with skip buttons, speed and reverb controls; a batch speed-up and reverb converter that cuts songs into 7-minute MP3 parts for Roblox; and a credit page. Black background with blurred 3D spheres and rings behind frosted glass cards, a stacked carousel of three navigation cards that rotate to the center, sections that rise into view on scroll, and a floating dock.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cg fill='%23d6ff3f'%3E%3Crect x='5' y='13' width='3' height='6' rx='1.5'/%3E%3Crect x='10' y='8' width='3' height='16' rx='1.5'/%3E%3Crect x='15' y='5' width='3' height='22' rx='1.5'/%3E%3Crect x='20' y='10' width='3' height='12' rx='1.5'/%3E%3Crect x='25' y='14' width='3' height='4' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f2f3f5;--mut:#9a9ca3;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.12);--ok:#7ef0b4}
+:root{color-scheme:dark;--ink:#f4f5f7;--mut:#9fa1a8;--glass:rgba(255,255,255,.055);--edge:rgba(255,255,255,.15);--lime:#d6ff3f;--ok:#7ef0b4}
 *{box-sizing:border-box;min-width:0}
-html{background:#000}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70vw 55vh at 50% -10%,rgba(255,255,255,.13),transparent 70%),radial-gradient(45vw 45vh at 100% 60%,rgba(150,170,195,.08),transparent 70%),radial-gradient(45vw 45vh at 0% 90%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,#0d0e10,#000 60%)}
-.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.6)}
+html{background:#000;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.glass{position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:26px;backdrop-filter:blur(30px) saturate(140%);-webkit-backdrop-filter:blur(30px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04),0 30px 80px rgba(0,0,0,.55)}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.wrap{max-width:880px;margin:0 auto;padding:0 20px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <style>
-.hero{padding:70px 0 30px;text-align:center}
-.hero h1{font:700 clamp(46px,10vw,100px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0;display:inline-block;color:transparent;background:linear-gradient(100deg,#76797f 0%,#fff 20%,#c9ccd2 35%,#76797f 50%,#fff 70%,#c9ccd2 85%,#76797f 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both,sheen 18s linear infinite}
-@keyframes rise{from{opacity:0;transform:translateY(.45em);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
-@keyframes sheen{from{background-position:0% 0}to{background-position:-200% 0}}
-.hero p{max-width:58ch;margin:20px auto 0;color:var(--mut);font-size:17px}
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(80vw 60vh at 50% 0%,rgba(255,255,255,.07),transparent 70%)}
+.o{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
+.o.blue{width:34vmin;height:34vmin;left:52%;top:9vh;background:radial-gradient(circle at 34% 28%,#b9c6ff 0,#4d63ff 22%,#2233e6 48%,#0b127a 78%,#05083d 100%);box-shadow:0 30px 80px rgba(40,60,255,.35)}
+.o.orange{width:64vmin;height:64vmin;left:50%;bottom:-24vmin;margin-left:-32vmin;background:radial-gradient(circle at 40% 28%,#ffd0a3 0,#ff8a3d 18%,#ff4d12 42%,#b5240a 72%,#4a0b02 100%);box-shadow:0 0 140px rgba(255,80,20,.35);animation-duration:24s}
+.o.disc{width:18vmin;height:13vmin;left:6vw;top:30vh;border-radius:50%;background:radial-gradient(ellipse at 40% 30%,#9fb0ff,#3346ff 45%,#121a9a 85%);transform:rotate(-28deg);box-shadow:inset -6px -10px 0 rgba(0,0,30,.45);animation-duration:21s}
+.o.red{width:15vmin;height:11vmin;right:5vw;top:62vh;background:radial-gradient(ellipse at 40% 30%,#ffb3b3,#ff4b55 45%,#a3101c 88%);transform:rotate(22deg);box-shadow:inset -6px -9px 0 rgba(60,0,0,.4);animation-duration:19s}
+.o.ring{width:13vmin;height:13vmin;background:radial-gradient(circle,transparent 50%,#5a3a05 51%,#e7b23b 56%,#fff2b3 59%,#d99a1f 63%,#6b4206 69%,transparent 70%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.o.ring.a{left:20vw;top:22vh;transform:rotate(-20deg) scaleY(.82)}
+.o.ring.b{right:11vw;top:54vh;width:10vmin;height:10vmin;transform:rotate(30deg) scaleY(.78);animation-duration:22s}
+.o.star{border-radius:0;width:44vmin;height:44vmin;right:-8vmin;top:2vh;opacity:.09;animation:spin 90s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+@keyframes drift{from{translate:0 0}to{translate:0 -3vmin}}
+</style>
+<div class="scene" aria-hidden="true"><svg class="o star" viewBox="0 0 100 100"><g stroke="#fff" stroke-width="13" stroke-linecap="round"><path d="M50 8v84M13.6 29l72.8 42M13.6 71l72.8-42"/></g></svg><div class="o blue"></div><div class="o disc"></div><div class="o ring a"></div><div class="o orange"></div><div class="o red"></div><div class="o ring b"></div></div>
+
+<style>
+.hero{padding-top:64px;padding-bottom:22px;text-align:center}
+.hero h1{font:800 clamp(64px,15vw,152px)/.92 Unbounded,sans-serif;letter-spacing:-.045em;margin:0;display:inline-block;color:transparent;background:radial-gradient(38% 60% at 20% 30%,#fff 0,rgba(255,255,255,0) 70%),radial-gradient(34% 58% at 78% 62%,#eef0f5 0,rgba(238,240,245,0) 70%),radial-gradient(30% 50% at 50% 15%,#d2d6de 0,rgba(210,214,222,0) 72%),radial-gradient(26% 46% at 40% 90%,#b7bcc6 0,rgba(183,188,198,0) 70%),linear-gradient(#6c6f77,#6c6f77);background-size:220% 220%,240% 240%,200% 200%,260% 260%,100% 100%;-webkit-background-clip:text;background-clip:text;animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both,liquid 16s ease-in-out infinite alternate}
+@keyframes rise{from{opacity:0;transform:translateY(.25em);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes liquid{0%{background-position:0% 0%,100% 100%,50% 0%,0% 100%,0 0}33%{background-position:90% 40%,10% 60%,0% 90%,70% 20%,0 0}66%{background-position:40% 100%,60% 0%,100% 50%,20% 70%,0 0}100%{background-position:100% 70%,0% 30%,30% 20%,100% 0%,0 0}}
+.hero p{max-width:52ch;margin:22px auto 0;color:#b9bbc1;text-shadow:0 1px 12px rgba(0,0,0,.8);font-size:14.5px;line-height:1.45}
 .hero p strong{color:var(--ink)}
 </style>
 <header class="wrap hero">
  <h1>Sys cutter</h1>
- <p>Ubah lagu jadi file yang siap di-upload ke Roblox. Lagu dipercepat supaya lolos saat di-upload, dipotong per 7 menit, lalu disimpan sebagai MP3 bernomor. Di game, setel <strong>PlaybackSpeed</strong> Sound ke <strong>0.47</strong>.</p>
+ <p>Potong, percepat, dan beri reverb pada lagu langsung di browser. Hasilnya MP3 yang siap di-upload ke Roblox. Lagu yang dipercepat supaya lolos upload diputar di game dengan <strong>PlaybackSpeed 0.47</strong>.</p>
 </header>
 
 <style>
-.tool{padding:26px;display:grid;gap:18px}
-.nmf{grid-column:1/-1;display:grid;gap:4px;font-size:14px;font-weight:600;margin-top:6px}
-.nmf input{height:46px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.55);padding:0 14px;font-size:16px}
-.nmf input:disabled{opacity:.6}
-.nmf small{color:var(--mut);font-weight:400;font-size:13px}
-.drop{display:flex;align-items:center;gap:18px;border:1px dashed rgba(255,255,255,.22);border-radius:18px;padding:22px;cursor:pointer;background:rgba(255,255,255,.02);transition:border-color .2s,background .2s}
-.drop:hover,.drop.on{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.05)}
-.ico{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:rgba(255,255,255,.06)}
-.ico svg{width:24px;height:24px}
-.drop b{display:block;font-size:17px}
+.stack{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 34px;max-width:920px;padding:0 10px}
+.deck{position:relative;flex:1;height:190px;overflow:visible}
+.card{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;position:absolute;left:50%;top:0;width:min(360px,72vw);height:190px;margin-left:calc(min(360px,72vw) / -2);padding:20px;border-radius:24px;display:grid;gap:10px;align-content:start;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s,filter .7s,border-color .7s}
+.card .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--edge);transition:background .5s}
+.card .ic svg{width:22px;height:22px;transition:stroke .5s}
+.card b{font:600 19px/1.2 Unbounded,sans-serif}
+.card span{color:var(--mut);font-size:14px;line-height:1.4}
+.card.c{transform:translateX(0) scale(1);z-index:3;opacity:1;border-color:rgba(214,255,63,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 26px 70px rgba(214,255,63,.12),0 30px 80px rgba(0,0,0,.55)}
+.card.c .ic{background:var(--lime);border-color:var(--lime)}
+.card.c .ic svg{stroke:#000}
+.card.r{transform:translateX(58%) scale(.84);z-index:2;opacity:.55;filter:saturate(.6)}
+.card.l{transform:translateX(-58%) scale(.84);z-index:1;opacity:.55;filter:saturate(.6)}
+.card.back{z-index:0;opacity:.25}
+.card:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.arr{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.07);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;place-items:center;cursor:pointer;z-index:4}
+.arr:hover{background:rgba(255,255,255,.16)}
+.arr svg{width:20px;height:20px}
+@media(max-width:600px){.deck{height:200px}.card{height:200px}.card.r{transform:translateX(34%) scale(.8)}.card.l{transform:translateX(-34%) scale(.8)}.arr{width:42px;height:42px}}
+</style>
+<nav class="stack" aria-label="Halaman">
+ <button class="arr" id="prev" type="button" aria-label="Geser ke kiri"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+ <div class="deck" id="deck">
+ <button class="glass card" type="button" data-card="cutter"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div><b>Audio cutter</b><span>Potong bagian lagu, atur speed dan reverb sendiri, dengarkan dulu sebelum disimpan.</span></button>
+ <button class="glass card" type="button" data-card="speed"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/><path d="M2 6c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0"/></svg></div><b>Speed + reverb</b><span>Banyak lagu sekaligus, dipercepat untuk Roblox dan dipotong per 7 menit.</span></button>
+ <button class="glass card" type="button" data-card="credit"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></div><b>Credit</b><span>Siapa yang membuat Sys cutter dan tempat mengikuti kabar terbarunya.</span></button>
+ </div>
+ <button class="arr" id="next" type="button" aria-label="Geser ke kanan"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+</nav>
+
+<style>
+main.wrap{padding-bottom:130px}
+.page{scroll-margin-top:20px;margin-bottom:26px}
+.rev{opacity:0;transform:translateY(60px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rev.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none}}
+.panel{padding:26px;display:grid;gap:18px}
+.panel h2{font:600 24px/1.2 Unbounded,sans-serif;margin:0}
+.panel>.lead{color:var(--mut);font-size:14.5px;margin:-10px 0 0}
+.drop{display:flex;align-items:center;gap:18px;border:1px dashed rgba(255,255,255,.24);border-radius:18px;padding:20px;cursor:pointer;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+.drop:hover,.drop.on{border-color:rgba(214,255,63,.7);background:rgba(214,255,63,.05)}
+.dico{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:rgba(255,255,255,.07)}
+.dico svg{width:24px;height:24px}
+.drop b{display:block;font-size:16.5px}
 .drop span{color:var(--mut);font-size:14px}
-#file{display:none}
-.list{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
-.row .nm{font-weight:600;overflow-wrap:anywhere}
-.row .st{color:var(--mut);font-size:14px;grid-column:1}
-.row .x{grid-row:1/3;align-self:start;grid-column:2;width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:transparent;cursor:pointer;color:var(--mut)}
-.row .x:hover{color:#fff;border-color:#fff}
-.bar{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8e95,#fff);transition:width .3s}
-.row.done .bar i{background:var(--ok)}
-.row.err .st{color:#ff9090}
-.parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.rv{display:grid;gap:8px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
-.rv .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
-.rv output{font:600 15px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
-.rv small{color:var(--mut);font-size:13px}
-.rv input{width:100%;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
-.rv input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
-.rv input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.12) var(--p,0%))}
-.rv input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
-.rv input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
-.rv input:disabled{opacity:.5;cursor:default}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);padding:0 16px;font-weight:600;font-size:15px;cursor:pointer;transition:background .15s}
-.btn:hover{background:rgba(255,255,255,.13)}
-.btn.main{border:0;background:#fff;color:#000;padding:0 22px;font-weight:700}
-.btn.main:hover{background:#dcdde0}
+.btn{min-height:44px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.07);padding:0 18px;font-weight:600;font-size:15px;cursor:pointer;transition:background .15s}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.main{border:0;background:var(--lime);color:#000;padding:0 22px;font-weight:700}
+.btn.main:hover{background:#e6ff86}
 .btn:disabled{opacity:.4;cursor:default}
-#msg{color:var(--mut);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{color:var(--mut);font-size:14px}
+.fld{display:grid;gap:5px;font-size:14px;font-weight:600}
+.fld input{height:48px;border-radius:14px;border:1px solid var(--edge);background:rgba(0,0,0,.5);padding:0 14px;font-size:16px}
+.fld input:disabled{opacity:.6}
+.fld small{color:var(--mut);font-weight:400;font-size:13px}
+.ctl{display:grid;gap:8px;padding:16px 18px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+.ctl .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+.ctl small{color:var(--mut);font-size:13px}
+.rng{width:100%;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+.rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--lime) var(--p,0%),rgba(255,255,255,.13) var(--p,0%))}
+.rng::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--lime) var(--p,0%),rgba(255,255,255,.13) var(--p,0%))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.rng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.rng:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.05);padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip.on{background:#fff;color:#000;border-color:#fff}
 </style>
 <main class="wrap">
- <section class="glass tool" aria-label="Proses lagu">
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih file lagu">
-   <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
-   <div><b>Pilih atau seret lagu ke sini</b><span>Bisa banyak lagu sekaligus. mp3, wav, m4a, flac dan ogg didukung.</span></div>
-  </div>
-  <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm" multiple>
-  <div class="list" id="list"></div>
-  <div class="rv">
-   <label class="hd" for="rv">Reverb<output id="rvo" for="rv">0%</output></label>
-   <input id="rv" type="range" min="0" max="100" step="1" value="0">
-   <small>Berlaku untuk semua lagu di daftar. 0% berarti tanpa reverb.</small>
-  </div>
-  <div class="acts">
-   <button class="btn main" id="go" type="button" disabled>Proses lagu</button>
-   <button class="btn" id="saveall" type="button" hidden>Simpan semua hasil (.zip)</button>
-   <button class="btn" id="clear" type="button" hidden>Kosongkan daftar</button>
-   <span id="msg" role="status"></span>
+
+ <style>
+ .ed{display:grid;gap:16px}
+ .fi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;align-items:baseline}
+ .fi b{overflow-wrap:anywhere}
+ .fi span{color:var(--mut);font-size:14px}
+ .wv{position:relative;height:150px;border-radius:18px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);overflow:hidden;touch-action:none;cursor:pointer}
+ .wv canvas{position:absolute;inset:0;width:100%;height:100%}
+ .shade{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.55);pointer-events:none}
+ .sel{position:absolute;top:0;bottom:0;border-top:2px solid var(--lime);border-bottom:2px solid var(--lime);pointer-events:none}
+ .hd2{position:absolute;top:0;bottom:0;width:28px;margin-left:-14px;cursor:ew-resize;display:grid;place-items:center;touch-action:none}
+ .hd2::before{content:"";width:6px;height:100%;background:var(--lime)}
+ .hd2::after{content:"";position:absolute;width:18px;height:38px;border-radius:9px;background:var(--lime);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+ .hd2:focus-visible{outline:none}
+ .hd2:focus-visible::after{box-shadow:0 0 0 3px #fff}
+ .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;box-shadow:0 0 10px #fff}
+ .times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+ .times div{padding:10px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+ .times small{display:block;color:var(--mut);font-size:12.5px}
+ .times b{font-variant-numeric:tabular-nums;font-size:17px}
+ .tp{display:grid;justify-items:center;gap:8px}
+ .tpb{display:flex;align-items:center;justify-content:center;gap:18px}
+ .play{width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer;flex:none}
+ .play svg{width:26px;height:26px}
+ .sk{width:48px;height:48px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.07);display:grid;place-items:center;cursor:pointer;position:relative}
+ .sk:hover{background:rgba(255,255,255,.15)}
+ .sk svg{width:22px;height:22px}
+ .tp .now{font-variant-numeric:tabular-nums;font-weight:700}
+ .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ @media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+ </style>
+ <section class="page rev" id="p-cutter" aria-labelledby="ch">
+  <div class="glass panel">
+   <h2 id="ch">Audio cutter</h2>
+   <p class="lead">Pilih bagian lagu dengan dua pegangan di kiri dan kanan, atur speed dan reverb, dengarkan hasilnya, lalu simpan sebagai MP3.</p>
+   <div class="drop" id="cdrop" tabindex="0" role="button" aria-label="Pilih lagu untuk dipotong">
+    <div class="dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+    <div><b id="cdt">Pilih atau seret satu lagu ke sini</b><span>Untuk lagu yang sangat panjang (di atas 30 menit), pakai halaman Speed + reverb.</span></div>
+   </div>
+   <input type="file" id="cfile" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm" hidden>
+   <div class="msg" id="cmsg" role="status"></div>
+   <div class="ed" id="ced" hidden>
+    <div class="fi"><b id="cname"></b><span id="clen"></span></div>
+    <div class="wv" id="wv">
+     <canvas id="wvc"></canvas>
+     <div class="shade" id="shl"></div><div class="shade" id="shr"></div>
+     <div class="sel" id="sel"></div>
+     <div class="ph" id="ph"></div>
+     <div class="hd2" id="hl" tabindex="0" role="slider" aria-label="Awal potongan"></div>
+     <div class="hd2" id="hr" tabindex="0" role="slider" aria-label="Akhir potongan"></div>
+    </div>
+    <div class="tp">
+     <div class="tpb">
+      <button class="sk" id="cback" type="button" aria-label="Mundur 5 detik"><svg viewBox="0 0 24 24" fill="#fff"><path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg></button>
+      <button class="play" id="cplay" type="button" aria-label="Putar"><svg id="cpi" viewBox="0 0 24 24" fill="#000"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="sk" id="cfwd" type="button" aria-label="Maju 5 detik"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg></button>
+     </div>
+     <div class="now" id="cnow">0:00.0</div>
+    </div>
+    <div class="times"><div><small>Mulai</small><b id="ts">0:00.0</b></div><div><small>Panjang hasil</small><b id="td">0:00.0</b></div><div><small>Selesai</small><b id="te">0:00.0</b></div></div>
+    <div class="two">
+     <div class="ctl">
+      <label class="hd" for="csp">Speed<output id="cspo">1.00×</output></label>
+      <input class="rng" id="csp" type="range" min="0.25" max="3" step="0.01" value="1">
+      <div class="chips" id="cspc"></div>
+      <small>Di bawah 1× jadi slowmo, di atas 1× jadi speed up. Nada ikut berubah.</small>
+     </div>
+     <div class="ctl">
+      <label class="hd" for="crv">Reverb<output id="crvo">0%</output></label>
+      <input class="rng" id="crv" type="range" min="0" max="100" step="1" value="0">
+      <div class="chips" id="crvc"></div>
+      <small>Sama seperti slider reverb di slowandreverb.</small>
+     </div>
+    </div>
+    <label class="fld">Nama output<input id="cout" type="text" placeholder="Contoh: Baile_intro" autocomplete="off" spellcheck="false" maxlength="60"><small id="couth"></small></label>
+    <div class="acts">
+     <button class="btn main" id="cgo" type="button">Proses potongan</button>
+     <button class="btn" id="csave" type="button" hidden>Simpan MP3</button>
+     <span class="msg" id="cst" role="status"></span>
+    </div>
+   </div>
   </div>
  </section>
 
  <style>
- .how{margin:30px 0 70px;padding:26px}
- .how h2{font:500 22px/1.2 Unbounded,sans-serif;margin:0 0 18px}
- .how ol{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:s}
- .how li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;counter-increment:s}
- .how li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px Unbounded,sans-serif;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
- .how li b{display:block}
- .how li span{color:var(--mut)}
- .how code{font:700 15px Manrope,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:1px 8px;border-radius:7px}
+ .list{display:grid;gap:8px}
+ .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+ .row .nm{font-weight:600;overflow-wrap:anywhere}
+ .row .st{color:var(--mut);font-size:14px;grid-column:1}
+ .row .x{grid-row:1/3;grid-column:2;align-self:start;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:transparent;cursor:pointer;color:var(--mut)}
+ .row .x:hover{color:#fff;border-color:#fff}
+ .row .fld{grid-column:1/-1;margin-top:6px}
+ .row .fld input{height:44px}
+ .bar{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+ .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b8e95,#fff);transition:width .3s}
+ .row.done .bar i{background:var(--lime)}
+ .row.err .st{color:#ff9090}
+ .parts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+ .how{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+ .how li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;counter-increment:s;color:var(--mut);font-size:14.5px}
+ .how li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Unbounded,sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--edge)}
+ .how b{color:var(--ink)}
+ .how code{font:700 14px Manrope,system-ui,sans-serif;color:#000;background:var(--lime);padding:1px 8px;border-radius:7px}
+ details.hw summary{cursor:pointer;font-weight:600;min-height:32px}
  </style>
- <section class="glass how" aria-labelledby="hh">
-  <h2 id="hh">Cara pakai</h2>
-  <ol>
-   <li><div><b>Masukkan lagu</b><span>Pilih satu atau banyak lagu sekaligus. Lagu yang salah bisa dihapus dari daftar sebelum diproses.</span></div></li>
-   <li><div><b>Beri nama output tiap lagu</b><span>Setiap lagu di daftar punya kolom nama sendiri, misalnya Baile jadi Baile_1, Baile_2, Baile_3. Kalau dikosongkan, nama file lagu yang dipakai.</span></div></li>
-   <li><div><b>Atur reverb kalau perlu</b><span>Geser slider Reverb dari 0% sampai 100%. Makin tinggi, makin terasa gema ruangannya.</span></div></li>
-   <li><div><b>Tekan Proses lagu</b><span>Semua lagu di daftar diproses berurutan. Set 60 menit biasanya selesai dalam kurang dari satu menit.</span></div></li>
-   <li><div><b>Simpan hasilnya</b><span>Simpan per part, per lagu dalam .zip, atau semua hasil sekaligus.</span></div></li>
-   <li><div><b>Upload ke Roblox dan atur kecepatannya</b><span>Upload tiap part sebagai audio, lalu di Sound setel <code>PlaybackSpeed = 0.47</code>.</span></div></li>
-  </ol>
+ <section class="page rev" id="p-speed" aria-labelledby="sh">
+  <div class="glass panel">
+   <h2 id="sh">Speed + reverb</h2>
+   <p class="lead">Lagu dipercepat dengan preset Roblox, dipotong per 7 menit, lalu diberi nama bernomor. Bisa banyak lagu sekaligus.</p>
+   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih file lagu">
+    <div class="dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+    <div><b>Pilih atau seret lagu ke sini</b><span>Bisa banyak lagu sekaligus. mp3, wav, m4a, flac dan ogg didukung.</span></div>
+   </div>
+   <input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.opus,.webm" multiple hidden>
+   <div class="list" id="list"></div>
+   <div class="ctl">
+    <label class="hd" for="rv">Reverb<output id="rvo">0%</output></label>
+    <input class="rng" id="rv" type="range" min="0" max="100" step="1" value="0">
+    <small>Berlaku untuk semua lagu di daftar. 0% berarti tanpa reverb.</small>
+   </div>
+   <div class="acts">
+    <button class="btn main" id="go" type="button" disabled>Proses lagu</button>
+    <button class="btn" id="saveall" type="button" hidden>Simpan semua hasil (.zip)</button>
+    <button class="btn" id="clear" type="button" hidden>Kosongkan daftar</button>
+    <span class="msg" id="msg" role="status"></span>
+   </div>
+   <details class="hw">
+    <summary>Cara pakai</summary>
+    <ol class="how">
+     <li><div><b>Masukkan lagu.</b> Satu atau banyak sekaligus, yang salah bisa dihapus dengan tombol ✕.</div></li>
+     <li><div><b>Beri nama output tiap lagu.</b> Baile jadi Baile_1, Baile_2, dan seterusnya.</div></li>
+     <li><div><b>Atur reverb kalau perlu,</b> lalu tekan Proses lagu.</div></li>
+     <li><div><b>Simpan hasilnya</b> per part, per lagu, atau semua sekaligus dalam .zip.</div></li>
+     <li><div><b>Upload ke Roblox,</b> lalu di Sound setel <code>PlaybackSpeed = 0.47</code>.</div></li>
+    </ol>
+   </details>
+  </div>
+ </section>
+
+ <style>
+ .cr{padding:34px 26px;display:grid;gap:22px;text-align:center;justify-items:center}
+ .cr small{display:block;color:#d3d5db;font-size:14px;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+ .cr .who{font:800 clamp(36px,8vw,64px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
+ .cr .sup{font:600 22px/1.2 Unbounded,sans-serif}
+ .soc{display:flex;gap:16px;justify-content:center}
+ .soc a{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--edge);transition:background .2s,transform .2s}
+ .soc a:hover{background:var(--lime);transform:translateY(-3px)}
+ .soc a:hover svg{fill:#000}
+ .soc svg{width:28px;height:28px;fill:#fff}
+ </style>
+ <section class="page rev" id="p-credit" aria-labelledby="crh">
+  <div class="glass cr">
+   <h2 id="crh" hidden>Credit</h2>
+   <div><small>Build by</small><div class="who">Agillesys</div></div>
+   <div><small>Supported by</small><div class="sup">Underground Project</div></div>
+   <div class="soc">
+    <a href="https://www.tiktok.com/@agilbeginibegitu" target="_blank" rel="noopener" aria-label="TikTok @agilbeginibegitu" title="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 3c.3 2.3 1.7 3.9 4 4.1v3.1c-1.5.1-2.8-.4-4-1.2v6.2c0 3.4-2.7 6-6 6s-6-2.6-6-6c0-3.6 3.2-6.4 6.9-5.9v3.2c-1.8-.5-3.7.8-3.7 2.7 0 1.6 1.3 2.8 2.8 2.8 1.6 0 2.9-1.2 2.9-3.1V3z"/></svg></a>
+    <a href="https://www.roblox.com/communities/865269937/Underground-Project#!/about" target="_blank" rel="noopener" aria-label="Komunitas Roblox Underground Project" title="Komunitas Roblox"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z"/><circle cx="17" cy="9" r="2.6"/><path d="M16.3 13.2c3.1-.4 5.7 1.8 5.7 5.8h-5c0-2.4-.3-4.3-.7-5.8z"/></svg></a>
+    <a href="https://www.roblox.com/users/2988090876/profile" target="_blank" rel="noopener" aria-label="Akun Roblox Agillesys" title="Akun Roblox"><svg viewBox="0 0 24 24"><path d="M6.3 2 22 6.3 17.7 22 2 17.7zm4.2 7.9-.6 2.2 4.6 1.2.6-2.2z" fill-rule="evenodd"/></svg></a>
+   </div>
+  </div>
  </section>
 </main>
+
+<style>
+.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(20,20,22,.55);border:1px solid var(--edge);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.dock button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap;transition:background .2s,color .2s}
+.dock button svg{width:20px;height:20px;flex:none}
+.dock button:hover{color:#fff}
+.dock button.on{background:var(--lime);color:#000}
+.dock button.on svg{stroke:#000}
+.dock button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:560px){.dock button{padding:0 13px}.dock button span{display:none}.dock button.on span{display:inline}}
+</style>
+<nav class="dock" aria-label="Pintasan halaman">
+ <button type="button" data-go="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Dashboard</span></button>
+ <button type="button" data-go="cutter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><span>Cutter</span></button>
+ <button type="button" data-go="speed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/></svg><span>Speed</span></button>
+ <button type="button" data-go="credit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>Credit</span></button>
+</nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
 const CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/';
-const SPEED=2.25,VOL=-4,PART=420,BR='320',SR='48000';
+const SPEED=2.25,VOL=-4,PART=420,BR='320',SR='48000',KW=.1895,KP=.379;
 const $=id=>document.getElementById(id);
-let items=[],counters={},ready=null,worker=null,pending=null,onlog=null,busy=false,dl=null,uid=0;
-
+let ready=null,worker=null,pending=null,onlog=null,engineBusy=false,dl=null;
 try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
-
 
 const clean=s=>s.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]+/gu,'_').replace(/\s+/g,' ').trim();
 function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function fmt1(s){s=Math.max(0,s);const m=Math.floor(s/60),x=s-m*60;return m+':'+(x<10?'0':'')+x.toFixed(1)}
 function mb(b){return (b/1048576).toFixed(1)+' MB'}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function say(t){$('msg').textContent=t}
+function extOf(n){return (n.match(/\.([a-z0-9]{1,5})$/i)||[,'bin'])[1].toLowerCase()}
+function paint(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
+
+const PAGES=['dashboard','cutter','speed','credit'];
+const VIS={dashboard:['cutter','speed','credit'],cutter:['cutter','credit'],speed:['speed','credit'],credit:['credit']};
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -6% 0px'}):null;
+function show(p,scroll){
+  if(!PAGES.includes(p))p='dashboard';
+  ['cutter','speed','credit'].forEach(x=>{const el=$('p-'+x),on=VIS[p].includes(x);el.hidden=!on;el.classList.remove('in');if(on){io?io.observe(el):el.classList.add('in')}});
+  document.querySelectorAll('.dock [data-go]').forEach(b=>{const on=b.dataset.go===p;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+  if(scroll){const t=p==='dashboard'?$('deck'):$('p-'+VIS[p][0]);requestAnimationFrame(()=>t.scrollIntoView({block:p==='dashboard'?'center':'start'}))}
+}
+function go(p){try{if(location.hash!=='#'+p){location.hash=p;return}}catch(e){}show(p,true)}
+document.querySelectorAll('.dock [data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),false);
+
+const cards=[...document.querySelectorAll('.card')];let ci=0,auto=0;
+function deck(prevC){
+  cards.forEach((c,i)=>{const r=(i-ci+3)%3;c.classList.remove('c','l','r','back');c.classList.add(r===0?'c':r===1?'r':'l');c.setAttribute('aria-hidden','false');c.tabIndex=r===0?0:-1});
+  if(prevC!=null){const moved=cards.find((c,i)=>(i-prevC+3)%3===1&&(i-ci+3)%3===2)||cards.find((c,i)=>(i-prevC+3)%3===2&&(i-ci+3)%3===1);if(moved){moved.classList.add('back');setTimeout(()=>moved.classList.remove('back'),700)}}
+}
+function step(d){const p=ci;ci=(ci+d+3)%3;deck(p)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function startAuto(){clearInterval(auto);if(!reduce)auto=setInterval(()=>step(2),3800)}
+$('prev').onclick=()=>{step(2);startAuto()};
+$('next').onclick=()=>{step(1);startAuto()};
+cards.forEach((c,i)=>c.addEventListener('click',()=>{if(i===ci)go(c.dataset.card);else{const p=ci;ci=i;deck(p);startAuto()}}));
+const st=document.querySelector('.stack');
+st.addEventListener('pointerenter',()=>clearInterval(auto));st.addEventListener('pointerleave',startAuto);
+st.addEventListener('focusin',()=>clearInterval(auto));st.addEventListener('focusout',startAuto);
+deck();startAuto();
 
 const WORKER=`let core;
 onmessage=async({data:m})=>{try{
@@ -148,11 +363,11 @@ postMessage({t:'ok',r,files},files.map(f=>f.buffer))}
 }catch(e){postMessage({t:'err',m:String(e&&e.message||e)})}}`;
 
 function call(msg,transfer){return new Promise((res,rej)=>{pending={res,rej};worker.postMessage(msg,transfer||[])})}
+let engineNote=()=>{};
 async function grab(url,type){
   const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
   const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
-    if(busy)say(`Menyiapkan engine audio, ${mb(got)}${total?' dari '+mb(total):''}`)}
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;engineNote(`Menyiapkan engine audio, ${mb(got)}${total?' dari '+mb(total):''}`)}
   return URL.createObjectURL(new Blob(parts,{type}));
 }
 function engine(){
@@ -173,6 +388,54 @@ function engine(){
   return ready;
 }
 
+function irData(sr){
+  const T=2.6,n=Math.round(sr*3.2),pre=Math.round(.01*sr),len=pre+n,ch=[new Float32Array(len),new Float32Array(len)];
+  let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296*2-1};
+  let e=0;
+  for(const c of ch){let y=0;for(let i=0;i<n;i++){const x=(rnd()+rnd()+rnd())*Math.exp(-6.9*i/sr/T);y=x*.75+y*.25;c[pre+i]=y;}let q=0;for(const v of c)q+=v*v;e=Math.max(e,q)}
+  const g=1/Math.sqrt(e);for(const c of ch)for(let i=0;i<len;i++)c[i]*=g;
+  return ch;
+}
+let IR=null;
+function irWav(){
+  if(IR)return IR.slice();
+  const sr=+SR,ch=irData(sr),len=ch[0].length,buf=new ArrayBuffer(44+len*8),v=new DataView(buf);
+  const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  str(0,'RIFF');v.setUint32(4,36+len*8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,2,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*8,true);v.setUint16(32,8,true);v.setUint16(34,32,true);str(36,'data');v.setUint32(40,len*8,true);
+  for(let i=0;i<len;i++){v.setFloat32(44+i*8,ch[0][i],true);v.setFloat32(48+i*8,ch[1][i],true)}
+  IR=new Uint8Array(buf);return IR.slice();
+}
+function chain(sp,rv){
+  const base=`aresample=44100,asetrate=${(44100*sp).toFixed(3)},aresample=${SR}`;
+  if(!(rv>0))return {base,rev:null};
+  const w=rv/100,D=Math.cos(w*Math.PI/2).toFixed(4),W=(KW*Math.sin(w*Math.PI/2)).toFixed(4);
+  return {base,rev:`aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo,asplit=2[d][w];[w][1:a]afir=gtype=none,aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo[r];[d][r]amerge=inputs=2,pan=stereo|c0=${D}*c0+${W}*c2|c1=${D}*c1+${W}*c3,alimiter=limit=0.98:level=0[o]`};
+}
+function progress(total,cb){
+  return line=>{const m=line.match(/time=\s*(\d+):(\d+):([\d.]+)/);if(m&&total>0)cb(Math.min(1,(+m[1]*3600+ +m[2]*60+ +m[3])/total))};
+}
+
+async function save(name,blob,say){
+  if(dl){
+    try{await dl.save({filename:name,data:blob});say('Tersimpan: '+name)}
+    catch(e){say(e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Tidak bisa menyimpan file: '+(e&&e.message||e))}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Tersimpan: '+name);
+}
+async function zip(parts,name,say){
+  if(!window.JSZip){say('Pembuat zip gagal dimuat. Simpan per part saja.');return}
+  say('Menyusun zip…');
+  const z=new JSZip();parts.forEach(p=>z.file(p.name,p.blob));
+  save(name,await z.generate_async({type:'blob',compression:'STORE'}),say);
+}
+
+/* ---------- Speed + reverb ---------- */
+{
+let items=[],counters={},busy=false,uid=0;
+const say=t=>{$('msg').textContent=t};
 function sync(){
   const wait=items.filter(i=>i.state==='wait').length,done=items.filter(i=>i.state==='done');
   $('go').disabled=busy||!wait;
@@ -180,15 +443,14 @@ function sync(){
   $('saveall').hidden=busy||done.length<2;
   $('clear').hidden=busy||!items.length;
 }
-
 function addFiles(list){
   const fs=[...list].filter(f=>f.size>0);if(!fs.length)return;
   for(const f of fs){
     const it={id:'it'+(uid++),file:f,state:'wait',parts:[]};
     items.push(it);
     const el=document.createElement('div');el.className='row';el.id=it.id;
-    el.innerHTML=`<span class="nm">${esc(f.name)}</span><span class="st">${mb(f.size)} · siap diproses</span><button class="x" type="button" aria-label="Hapus ${esc(f.name)} dari daftar">✕</button><label class="nmf">Nama output<input id="n-${it.id}" type="text" value="${esc(clean(f.name))}" placeholder="Contoh: Baile" autocomplete="off" spellcheck="false" maxlength="60"><small></small></label><div class="bar"><i></i></div><div class="parts"></div>`;
-    const ni=el.querySelector('.nmf input'),nh=el.querySelector('.nmf small');
+    el.innerHTML=`<span class="nm">${esc(f.name)}</span><span class="st">${mb(f.size)} · siap diproses</span><button class="x" type="button" aria-label="Hapus ${esc(f.name)} dari daftar">✕</button><label class="fld">Nama output<input id="n-${it.id}" type="text" value="${esc(clean(f.name))}" placeholder="Contoh: Baile" autocomplete="off" spellcheck="false" maxlength="60"><small></small></label><div class="bar"><i></i></div><div class="parts"></div>`;
+    const ni=el.querySelector('.fld input'),nh=el.querySelector('.fld small');
     const hint=()=>{const n=clean(ni.value)||clean(f.name)||'lagu';nh.textContent=`Jadi ${n}_1.mp3, ${n}_2.mp3, dan seterusnya.`};
     ni.addEventListener('input',hint);hint();
     el.querySelector('.x').onclick=()=>{if(it.state==='run')return;items=items.filter(i=>i!==it);el.remove();sync()};
@@ -196,46 +458,37 @@ function addFiles(list){
   }
   say('');sync();engine().catch(()=>{});
 }
-
 async function run(){
-  if(busy)return;busy=true;sync();
-  try{await engine()}catch(e){busy=false;sync();say('Engine audio gagal dimuat. Periksa koneksi internet, lalu tekan Proses lagi.');return}
+  if(busy)return;
+  if(engineBusy){say('Tunggu proses di Audio cutter selesai dulu.');return}
+  busy=engineBusy=true;sync();
+  engineNote=say;
+  try{await engine()}catch(e){busy=engineBusy=false;sync();say('Engine audio gagal dimuat. Periksa koneksi internet, lalu tekan Proses lagi.');return}
   say('');
   const rv=+$('rv').value;$('rv').disabled=true;
   for(const it of items)if(it.state==='wait'){it.rv=rv;await process(it)}
   $('rv').disabled=false;
-  busy=false;sync();
+  busy=engineBusy=false;sync();
   const n=items.filter(i=>i.state==='done').reduce((a,i)=>a+i.parts.length,0);
   if(n)say(`Selesai. ${n} part siap disimpan.`);
 }
-
 async function process(it){
-  const el=$(it.id),st=el.querySelector('.st'),bar=el.querySelector('.bar i'),x=el.querySelector('.x'),ni=el.querySelector('.nmf input');
+  const el=$(it.id),st=el.querySelector('.st'),bar=el.querySelector('.bar i'),x=el.querySelector('.x'),ni=el.querySelector('.fld input');
   const out=clean(ni.value)||clean(it.file.name)||'lagu';
   it.state='run';x.hidden=true;ni.disabled=true;st.textContent='Membaca file…';
-  const buf=await it.file.arrayBuffer();
-  const ext=(it.file.name.match(/\.([a-z0-9]{1,5})$/i)||[,'bin'])[1].toLowerCase();
-  let inDur=0;
+  const buf=await it.file.arrayBuffer(),ext=extOf(it.file.name);
+  let inDur=0,tick=null;
   onlog=line=>{
-    let m=line.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
-    if(m&&!inDur)inDur=+m[1]*3600+ +m[2]*60+ +m[3];
-    m=line.match(/time=\s*(\d+):(\d+):([\d.]+)/);
-    if(m&&inDur&&!/Duration/.test(line)){const t=+m[1]*3600+ +m[2]*60+ +m[3],p=Math.min(1,t/(inDur/SPEED));
-      bar.style.width=(p*100).toFixed(1)+'%';st.textContent=`Memproses ${Math.round(p*100)}%`}
+    const m=line.match(/Duration:\s*(\d+):(\d+):([\d.]+)/);
+    if(m&&!inDur){inDur=+m[1]*3600+ +m[2]*60+ +m[3];tick=progress(inDur/SPEED,p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent=`Memproses ${Math.round(p*100)}%`})}
+    else if(tick)tick(line);
   };
   st.textContent='Memproses…';
-  const rv=it.rv,base=`aresample=44100,asetrate=${44100*SPEED},aresample=${SR},volume=${VOL}dB`;
+  const {base,rev}=chain(SPEED,it.rv),b2=base+`,volume=${VOL}dB`;
   const enc=['-c:a','libmp3lame','-b:a',BR+'k','-ar',SR,'-f','segment','-segment_time',String(PART),'-reset_timestamps','1','out_%03d.mp3'];
-  let args,extra=[];
-  if(rv>0){
-    const w=rv/100,D=(1-.45*w).toFixed(3),W=(.95*w).toFixed(3);
-    extra=[{name:'ir.wav',data:irWav()}];
-    args=['-hide_banner','-i','in.'+ext,'-i','ir.wav','-vn','-map_metadata','-1','-filter_complex',
-      `[0:a:0]aformat=channel_layouts=stereo,${base},aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo,asplit=2[d][w];[w][1:a]afir=gtype=none,aformat=sample_fmts=fltp:sample_rates=${SR}:channel_layouts=stereo[r];[d][r]amerge=inputs=2,pan=stereo|c0=${D}*c0+${W}*c2|c1=${D}*c1+${W}*c3,alimiter=limit=0.98:level=0[o]`,
-      '-map','[o]',...enc];
-  }else{
-    args=['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-map_metadata','-1','-af',base,...enc];
-  }
+  const extra=rev?[{name:'ir.wav',data:irWav()}]:[];
+  const args=rev?['-hide_banner','-i','in.'+ext,'-i','ir.wav','-vn','-map_metadata','-1','-filter_complex',`[0:a:0]aformat=channel_layouts=stereo,${b2},${rev}`,'-map','[o]',...enc]
+               :['-hide_banner','-i','in.'+ext,'-vn','-map','0:a:0','-map_metadata','-1','-af',b2,...enc];
   try{
     const r=await call({t:'run',name:'in.'+ext,buf,args,extra},[buf]);
     if(r.r!==0||!r.files.length)throw new Error('format file tidak didukung atau file rusak. Coba file lain.');
@@ -248,47 +501,14 @@ async function process(it){
     const box=el.querySelector('.parts');
     box.innerHTML=it.parts.map((p,i)=>`<button class="btn" type="button" data-i="${i}">Simpan ${esc(p.name)}${p.dur?' ('+fmt(p.dur)+')':''}</button>`).join('')+(it.parts.length>1?`<button class="btn main" type="button" data-z="1">Simpan semua part (.zip)</button>`:'');
     box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-      if(b.dataset.z)zip(it.parts,it.zip);else save(it.parts[+b.dataset.i].name,it.parts[+b.dataset.i].blob)};
+      if(b.dataset.z)zip(it.parts,it.zip,say);else save(it.parts[+b.dataset.i].name,it.parts[+b.dataset.i].blob,say)};
   }catch(e){
     it.state='err';el.classList.add('err');st.textContent='Gagal: '+e.message;x.hidden=false;ni.disabled=false;
   }
   onlog=null;
 }
-
-async function save(name,blob){
-  if(dl){
-    try{await dl.save({filename:name,data:blob});say('Tersimpan: '+name)}
-    catch(e){say(e&&e.code==='declined'?'Penyimpanan dibatalkan.':'Tidak bisa menyimpan file: '+(e&&e.message||e))}
-    return;
-  }
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Tersimpan: '+name);
-}
-async function zip(parts,name){
-  if(!window.JSZip){say('Pembuat zip gagal dimuat. Simpan per part saja.');return}
-  say('Menyusun zip…');
-  const z=new JSZip();parts.forEach(p=>z.file(p.name,p.blob));
-  save(name,await z.generate_async({type:'blob',compression:'STORE'}));
-}
-
-let IR=null;
-function irWav(){
-  if(IR)return IR.slice();
-  const sr=+SR,T=2.2,n=Math.round(sr*T),pre=Math.round(.02*sr),len=pre+n,ch=[new Float32Array(len),new Float32Array(len)];
-  let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296*2-1};
-  let e=0;
-  for(const c of ch){let y=0;for(let i=0;i<n;i++){const x=(rnd()+rnd()+rnd())*Math.exp(-6.9*i/sr/T);y=x*.65+y*.35;c[pre+i]=y;}let q=0;for(const v of c)q+=v*v;e=Math.max(e,q)}
-  const g=1/Math.sqrt(e),buf=new ArrayBuffer(44+len*8),v=new DataView(buf);
-  const str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-  str(0,'RIFF');v.setUint32(4,36+len*8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,2,true);
-  v.setUint32(24,sr,true);v.setUint32(28,sr*8,true);v.setUint16(32,8,true);v.setUint16(34,32,true);str(36,'data');v.setUint32(40,len*8,true);
-  for(let i=0;i<len;i++){v.setFloat32(44+i*8,ch[0][i]*g,true);v.setFloat32(48+i*8,ch[1][i]*g,true)}
-  IR=new Uint8Array(buf);return IR.slice();
-}
-const rvUI=()=>{const x=$('rv');$('rvo').textContent=x.value+'%';x.style.setProperty('--p',x.value+'%')};
-$('rv').addEventListener('input',rvUI);rvUI();
 $('go').onclick=run;
-$('saveall').onclick=()=>{const d=items.filter(i=>i.state==='done');zip(d.flatMap(i=>i.parts),(d[0].out||'sys_cutter')+'_semua.zip')};
+$('saveall').onclick=()=>{const d=items.filter(i=>i.state==='done');zip(d.flatMap(i=>i.parts),(d[0].out||'sys_cutter')+'_semua.zip',say)};
 $('clear').onclick=()=>{if(busy)return;items=[];$('list').innerHTML='';say('');sync()};
 const drop=$('drop');
 drop.onclick=()=>$('file').click();
@@ -297,7 +517,166 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
 drop.ondragleave=()=>drop.classList.remove('on');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
 $('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const rvUI=()=>{$('rvo').textContent=$('rv').value+'%';paint($('rv'))};
+$('rv').addEventListener('input',rvUI);rvUI();
 sync();
+}
+
+/* ---------- Audio cutter ---------- */
+{
+let file=null,abuf=null,ctx=null,irBuf=null,peaks=null,s0=0,s1=0,pos=0,dur=0;
+let src=null,dry=null,wet=null,t0=0,base=0,raf=0,result=null,cbusy=false;
+const say=t=>{$('cst').textContent=t},note=t=>{$('cmsg').textContent=t};
+const SP=[[.5,'0.5× slowmo'],[.8,'0.8× slowed'],[1,'1× normal'],[1.25,'1.25×'],[1.5,'1.5×'],[2.25,'2.25× Roblox']];
+const RV=[0,25,50,75,100];
+$('cspc').innerHTML=SP.map(([v,l])=>`<button class="chip" type="button" data-v="${v}">${l}</button>`).join('');
+$('crvc').innerHTML=RV.map(v=>`<button class="chip" type="button" data-v="${v}">${v}%</button>`).join('');
+const sp=()=>+$('csp').value,rv=()=>+$('crv').value;
+function ctlUI(){
+  $('cspo').textContent=sp().toFixed(2)+'×';$('crvo').textContent=rv()+'%';paint($('csp'));paint($('crv'));
+  document.querySelectorAll('#cspc .chip').forEach(c=>c.classList.toggle('on',Math.abs(+c.dataset.v-sp())<.001));
+  document.querySelectorAll('#crvc .chip').forEach(c=>c.classList.toggle('on',+c.dataset.v===rv()));
+  times();live();stale();
+}
+$('cspc').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$('csp').value=c.dataset.v;ctlUI()};
+$('crvc').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$('crv').value=c.dataset.v;ctlUI()};
+$('csp').addEventListener('input',ctlUI);$('crv').addEventListener('input',ctlUI);
+
+function outName(){return clean($('cout').value)||(file?clean(file.name)+'_cut':'potongan')}
+$('cout').addEventListener('input',()=>{$('couth').textContent=`Disimpan sebagai ${outName()}.mp3`;stale()});
+
+async function load(f){
+  if(!f)return;
+  stop();result=null;$('csave').hidden=true;say('');
+  note('Membaca lagu…');
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const buf=await f.arrayBuffer();
+    abuf=await ctx.decodeAudioData(buf);
+  }catch(e){note('Lagu tidak bisa dibaca. Coba format lain, atau pakai halaman Speed + reverb untuk file yang sangat panjang.');return}
+  file=f;dur=abuf.duration;s0=0;s1=dur;pos=0;
+  if(!irBuf){const ch=irData(ctx.sampleRate);irBuf=ctx.createBuffer(2,ch[0].length,ctx.sampleRate);irBuf.copyToChannel(ch[0],0);irBuf.copyToChannel(ch[1],1)}
+  const n=600,a=abuf.getChannelData(0),b=abuf.numberOfChannels>1?abuf.getChannelData(1):a,step=Math.max(1,Math.floor(a.length/n));
+  peaks=new Float32Array(n);let mx=0;
+  for(let i=0;i<n;i++){let m=0;const st=i*step,en=Math.min(a.length,st+step);for(let j=st;j<en;j+=8){const v=Math.abs(a[j])+Math.abs(b[j]);if(v>m)m=v}peaks[i]=m;if(m>mx)mx=m}
+  if(mx>0)for(let i=0;i<n;i++)peaks[i]/=mx;
+  note('');$('cdt').textContent='Ganti lagu';$('cname').textContent=f.name;$('clen').textContent='Durasi '+fmt1(dur);
+  $('cout').value=clean(f.name)+'_cut';$('couth').textContent=`Disimpan sebagai ${outName()}.mp3`;
+  $('ced').hidden=false;draw();layout();times();engine().catch(()=>{});
+}
+function draw(){
+  const c=$('wvc'),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  if(!r.width||!peaks)return;
+  c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
+  const g=c.getContext('2d'),W=c.width,H=c.height,bw=3*dpr,gap=2*dpr,n=Math.floor(W/(bw+gap));
+  g.clearRect(0,0,W,H);
+  for(let i=0;i<n;i++){
+    const k=Math.min(peaks.length-1,Math.floor(i/n*peaks.length)),v=Math.max(.04,peaks[k]),h=v*(H*.86);
+    const t=(i+.5)/n*dur;g.fillStyle=t>=s0&&t<=s1?'#d6ff3f':'#5d6067';
+    const x=i*(bw+gap);g.beginPath();g.roundRect?g.roundRect(x,(H-h)/2,bw,h,bw/2):g.rect(x,(H-h)/2,bw,h);g.fill();
+  }
+}
+function layout(){
+  if(!dur)return;
+  const L=s0/dur*100,R=s1/dur*100;
+  $('hl').style.left=L+'%';$('hr').style.left=R+'%';
+  $('sel').style.left=L+'%';$('sel').style.width=(R-L)+'%';
+  $('shl').style.left='0';$('shl').style.width=L+'%';$('shr').style.left=R+'%';$('shr').style.right='0';
+  $('ph').style.left=(pos/dur*100)+'%';
+  $('hl').setAttribute('aria-valuetext',fmt1(s0));$('hr').setAttribute('aria-valuetext',fmt1(s1));
+  $('hl').setAttribute('aria-valuenow',s0.toFixed(1));$('hr').setAttribute('aria-valuenow',s1.toFixed(1));
+  $('cnow').textContent=fmt1(pos)+' / '+fmt1(s1);
+}
+function times(){
+  if(!dur)return;
+  $('ts').textContent=fmt1(s0);$('te').textContent=fmt1(s1);$('td').textContent=fmt1((s1-s0)/sp());
+}
+function stale(){if(result){result=null;$('csave').hidden=true;say('Pengaturan berubah. Tekan Proses potongan lagi.')}}
+new ResizeObserver(()=>{draw()}).observe($('wv'));
+
+const tAt=x=>{const r=$('wv').getBoundingClientRect();return Math.min(dur,Math.max(0,(x-r.left)/r.width*dur))};
+function drag(h,isL){
+  h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);h.focus();
+    const mv=ev=>{const t=tAt(ev.clientX);if(isL)s0=Math.min(t,s1-.2);else s1=Math.max(t,s0+.2);s0=Math.max(0,s0);s1=Math.min(dur,s1);
+      if(pos<s0||pos>s1){pos=s0;if(src)restart()}draw();layout();times();stale()};
+    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};
+    h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+  h.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:e.key==='ArrowRight'||e.key==='ArrowUp'?1:0;if(!d)return;e.preventDefault();
+    const st=(e.shiftKey?1:.1)*d;if(isL)s0=Math.max(0,Math.min(s0+st,s1-.2));else s1=Math.min(dur,Math.max(s1+st,s0+.2));
+    if(pos<s0||pos>s1)pos=s0;draw();layout();times();stale()});
+}
+drag($('hl'),true);drag($('hr'),false);
+$('wv').addEventListener('pointerdown',e=>{if(e.target.classList.contains('hd2')||!dur)return;pos=Math.min(Math.max(tAt(e.clientX),s0),s1-.05);layout();if(src)restart()});
+
+function gains(){const w=rv()/100;return [Math.cos(w*Math.PI/2),KP*Math.sin(w*Math.PI/2)]}
+function cur(){return src?base+(ctx.currentTime-t0)*src.playbackRate.value:pos}
+function live(){
+  if(!src)return;
+  base=cur();t0=ctx.currentTime;src.playbackRate.value=sp();
+  const [d,w]=gains();dry.gain.value=d;wet.gain.value=w;
+}
+function play(){
+  if(!abuf)return;
+  ctx.resume();
+  if(pos>=s1-.05||pos<s0)pos=s0;
+  src=ctx.createBufferSource();src.buffer=abuf;src.playbackRate.value=sp();
+  dry=ctx.createGain();wet=ctx.createGain();const cv=ctx.createConvolver();cv.normalize=false;cv.buffer=irBuf;
+  const [d,w]=gains();dry.gain.value=d;wet.gain.value=w;
+  src.connect(dry);src.connect(cv);cv.connect(wet);dry.connect(ctx.destination);wet.connect(ctx.destination);
+  base=pos;t0=ctx.currentTime;src.start(0,pos);
+  $('cpi').innerHTML='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('cplay').setAttribute('aria-label','Jeda');
+  cancelAnimationFrame(raf);tickUI();
+}
+function stop(keep){
+  if(src){pos=keep?cur():pos;try{src.stop()}catch(e){}src.disconnect();src=null}
+  cancelAnimationFrame(raf);
+  $('cpi').innerHTML='<path d="M7 4.5v15l13-7.5z"/>';$('cplay').setAttribute('aria-label','Putar');
+  layout();
+}
+function restart(){stop();play()}
+function tickUI(){
+  const p=cur();
+  if(p>=s1){stop();pos=s0;layout();return}
+  pos=p;layout();raf=requestAnimationFrame(tickUI);
+}
+function skip(d){if(!abuf)return;const p=Math.min(Math.max(cur()+d,s0),s1-.05);if(src){stop();pos=p;play()}else{pos=p;layout()}}
+$('cback').onclick=()=>skip(-5);$('cfwd').onclick=()=>skip(5);
+$('cplay').onclick=()=>{src?stop(true):play()};
+
+async function exportCut(){
+  if(!file||cbusy)return;
+  if(engineBusy){say('Tunggu proses di Speed + reverb selesai dulu.');return}
+  stop(true);cbusy=engineBusy=true;$('cgo').disabled=true;$('csave').hidden=true;
+  engineNote=say;say('Menyiapkan…');
+  try{await engine()}catch(e){cbusy=engineBusy=false;$('cgo').disabled=false;say('Engine audio gagal dimuat. Periksa koneksi internet, lalu coba lagi.');return}
+  const s=sp(),r=rv(),len=s1-s0,ext=extOf(file.name),name=outName()+'.mp3';
+  const {base:b,rev}=chain(s,r);
+  const enc=['-c:a','libmp3lame','-b:a',BR+'k','-ar',SR,'out_000.mp3'];
+  const head=['-hide_banner','-ss',s0.toFixed(3),'-t',len.toFixed(3),'-i','in.'+ext];
+  const args=rev?[...head,'-i','ir.wav','-vn','-map_metadata','-1','-filter_complex',`[0:a:0]aformat=channel_layouts=stereo,${b},${rev}`,'-map','[o]',...enc]
+               :[...head,'-vn','-map','0:a:0','-map_metadata','-1','-af',b,...enc];
+  onlog=progress(len/s,p=>say(`Memproses ${Math.round(p*100)}%`));
+  try{
+    const buf=await file.arrayBuffer();
+    const res=await call({t:'run',name:'in.'+ext,buf,args,extra:rev?[{name:'ir.wav',data:irWav()}]:[]},[buf]);
+    if(res.r!==0||!res.files.length)throw new Error('lagu tidak bisa diproses.');
+    result={name,blob:new Blob([res.files[0]],{type:'audio/mpeg'})};
+    $('csave').hidden=false;$('csave').textContent='Simpan '+name;
+    say(`Selesai, ${fmt1(len/s)}. Tekan Simpan untuk mengunduh.`);
+  }catch(e){say('Gagal: '+e.message)}
+  onlog=null;cbusy=engineBusy=false;$('cgo').disabled=false;
+}
+$('cgo').onclick=exportCut;
+$('csave').onclick=()=>{if(result)save(result.name,result.blob,say)};
+const cd=$('cdrop');
+cd.onclick=()=>$('cfile').click();
+cd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('cfile').click()}};
+cd.ondragover=e=>{e.preventDefault();cd.classList.add('on')};
+cd.ondragleave=()=>cd.classList.remove('on');
+cd.ondrop=e=>{e.preventDefault();cd.classList.remove('on');load(e.dataTransfer.files[0])};
+$('cfile').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+ctlUI();
+}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
